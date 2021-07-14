@@ -24,3 +24,23 @@ Entity-Field Definition is:
     @NotBlank
     private String isoAlpha3;
 ```
+
+Fix:
+Replace InternalFieldGeneratorProcessor#fieldType
+```java
+    private Type fieldType(Element field) {
+        TypeParser typeParser = new TypeParser();
+        return typeParser.render(field.asType().toString());
+    }
+```
+with
+```java
+    private Type fieldType(Element field) {
+        TypeParser typeParser = new TypeParser();
+        var realType = processingEnvironment.getTypeUtils().asElement(field.asType());
+        if( realType != null )
+           return typeParser.render(realType.toString());
+        else 
+           return typeParser.render(field.asType().toString());
+    }
+```
